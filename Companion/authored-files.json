@@ -2,7 +2,7 @@
   "Assets/achievement-catalog.json": "b47cf298ca25bcb64e386b7e48693ae48a3684b5012b86d349e745bfdf0970d6",
   "Assets/sots-companion.ico": "7287a60f238fcc24a4cf82622e0eda1ee9a6f96310be01a4255411bc74059607",
   "Assets/sots-companion.svg": "b9fd06849c5b6896b90ac511112cc718395c687554220717822fcc08c7533c59",
-  "Companion.csproj": "bc7fde33a2b289bbeb8558bc125a8d99158a720d6c167391500c6a598e8b9e4d",
+  "Companion.csproj": "92a0cc2470cc6b5455c515114b5e70705ae2bd2c7acdbb6c2fbee3775684922b",
   "Core/BackendSelfTests.cs": "1701d888594279419d9617023f0f15e97f00e04797faa057bc52d3829b2a450a",
   "Core/HotkeyCatalog.cs": "edb4a7f75a3f9dbb8e69e188b82bf936f4ee88a1b75e9dbb8bfdf2ffd8f1587e",
   "Core/IniDocument.cs": "201e8f58ed08465f4cdd2e08fbae18e22b156600789b63889c0c4dfa314990e6",

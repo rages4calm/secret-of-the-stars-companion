@@ -6,11 +6,11 @@
 [![Platform](https://img.shields.io/badge/platform-Windows%20x64-244b6b)](BUILDING.md)
 [![Contents](https://img.shields.io/badge/contents-ROM--free%20source-244b6b)](docs/VALIDATION.md)
 
-**Latest package: 0.5.14.3 (native 0.5.14 / Companion 0.3.8).** Supports coherent mosaic transitions and avoids treating black loading frames as failed widescreen scenery. Includes previous pacing, journal and battle-effect fixes. Linux/Android build preparation and Android ROM import/touch controls are now available as development source. [Release notes](docs/RELEASE-0.5.14.3.md); [platform development](docs/PLATFORMS.md).
+**Latest package: 0.5.14.4 (native 0.5.14 / Companion 0.3.9).** Smoother frames with widescreen and HD menu frames on, quicker checkpoint loads and rewind, HD menu frames in towns and houses, and RecompLauncher support. Includes the previous transition, pacing, journal and battle-effect fixes. Linux/Android build preparation remains available as development source. [Release notes](docs/RELEASE-0.5.14.4.md); [platform development](docs/PLATFORMS.md).
 
 The port is feature-complete and available through the ROM-free launcher/source package. Campaign playtesting and bug fixes continue. Setup builds it locally from your own ROM. Player reports guide further bug fixes; campaign and story feedback is separate from the developer checks described below.
 
-**[Download 0.5.14.3](https://github.com/rages4calm/secret-of-the-stars-companion/releases/tag/v0.5.14.3)** | [Build requirements](BUILDING.md)
+**[Download 0.5.14.4](https://github.com/rages4calm/secret-of-the-stars-companion/releases/tag/v0.5.14.4)** | [Build requirements](BUILDING.md)
 
 <a href="https://recomplauncher.com"><picture><source media="(prefers-color-scheme: dark)" srcset="https://recomplauncher.com/assets/press/launcher/badge-light.svg"><img alt="Get it on RecompLauncher" src="https://recomplauncher.com/assets/press/launcher/badge-dark.svg" height="48"></picture></a>
 
