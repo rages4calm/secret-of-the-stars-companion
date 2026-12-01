@@ -47,7 +47,7 @@ int main(int argc,char **argv) {
     switch(test) {
       case 1:p->vram[0x4500]^=1;break;case 2:p->bgmode=1;break;case 3:p->bgTileAdr=0x300;break;
       case 4:p->bgXsc[2]=0x50;break;case 5:p->screenEnabled[0]=0;break;case 6:p->inidisp=0x8f;break;
-      case 7:p->inidisp=14;break;case 8:p->mosaic=1;break;case 9:p->setini=1;break;
+      case 7:p->inidisp=14;break;case 8:p->mosaic=0x11;break;case 9:p->setini=1;break;
       case 10:p->windowsel=0x100;break;case 11:p->cgadsub=4;break;case 12:p->cgwsel=0x40;break;
       case 13:p->cgwsel=1;break;case 14:g_ram[0x20]=0;break;case 15:memset(logical,0,sizeof(logical));break;
       case 16:g_rom=foreign;break;

@@ -11,6 +11,7 @@
 #include "snes/ppu.h"
 #include "snes/snes.h"
 #include "snes/cart.h"
+#include <stddef.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -20,6 +21,15 @@ extern Snes *g_snes;
 static int active;
 static Ppu picture;
 static uint16_t shadow[0x8000];
+/* The private tile picture follows actual VRAM. A full 64 KB copy is needed
+ * only when VRAM was written since the last copy (vramWriteCount covers the
+ * ports, the 16-bit fast path and state loads); otherwise only the words a
+ * line reconstructed are restored, so each line still starts from real VRAM. */
+static uint32_t shadow_write_count;
+static int shadow_valid;
+static uint16_t shadow_dirty[512];
+static unsigned shadow_dirty_count;
+static int shadow_dirty_overflow, shadow_battle_page;
 static uint32_t scratch[400 * 224];
 static uint32_t actor_baseline[144];
 static unsigned accepted, rejected, tile_mismatches, pixel_mismatches;
@@ -51,6 +61,28 @@ int FoundationWideWidth(int requested) {
     return active ? 400 : 256;
 }
 
+static void sync_shadow(const Ppu *ppu) {
+    if (!shadow_valid || shadow_dirty_overflow || ppu->vramWriteCount != shadow_write_count) {
+        memcpy(shadow, ppu->vram, sizeof(shadow));
+        shadow_write_count = ppu->vramWriteCount; shadow_valid = 1;
+    } else {
+        for (unsigned i = 0; i < shadow_dirty_count; ++i)
+            shadow[shadow_dirty[i]] = ppu->vram[shadow_dirty[i]];
+        /* Battle scenery may replace words of the second BG2 map page only. */
+        if (shadow_battle_page)
+            memcpy(shadow + 0x5800 + 1024, ppu->vram + 0x5800 + 1024, 1024 * sizeof(uint16_t));
+    }
+    shadow_dirty_count = 0; shadow_dirty_overflow = shadow_battle_page = 0;
+}
+
+static void set_shadow(unsigned at, uint16_t word) {
+    if (shadow[at] == word) return;
+    if (shadow_dirty_count < sizeof(shadow_dirty) / sizeof(shadow_dirty[0]))
+        shadow_dirty[shadow_dirty_count++] = (uint16_t)at;
+    else shadow_dirty_overflow = 1;
+    shadow[at] = word;
+}
+
 static int title_eligible(const Ppu *ppu) {
     return ppu && g_snes && g_snes->cart &&
         FoundationFieldBind(g_rom, g_snes->cart->romImageSize) &&
@@ -63,7 +95,15 @@ static int title_eligible(const Ppu *ppu) {
 }
 
 static void clone_line(const Ppu *ppu, unsigned mask) {
-    memcpy(&picture, ppu, sizeof(picture));
+    /* Copy the line's registers and OAM/CGRAM, not the 115 KB Mode 2 capture
+     * planes or the 64 KB VRAM: the private picture renders tiles from
+     * shadow through renderVram and never captures. */
+    const size_t capture = offsetof(Ppu, wsMode2Capture);
+    const size_t after_capture = offsetof(Ppu, wsMode2Bg1Palette) + sizeof(ppu->wsMode2Bg1Palette);
+    memcpy(&picture, ppu, capture);
+    memcpy((uint8_t *)&picture + after_capture, (const uint8_t *)ppu + after_capture,
+           offsetof(Ppu, vram) - after_capture);
+    picture.wsMode2CaptureLayer = 0;
     if (!(picture.mosaic & 0xf0)) picture.mosaic = 0;
     picture.renderBuffer = (uint8_t *)scratch;
     picture.renderPitch = 400 * 4;
@@ -138,9 +178,10 @@ static void draw_line(const Ppu *ppu, unsigned line, void *unused) {
     if (ppu->setini || !(ppu->renderFlags & kPpuRenderFlags_NewRenderer)) {
         ++rejected; return;
     }
-    memcpy(shadow, ppu->vram, sizeof(shadow));
+    sync_shadow(ppu);
     if (title_eligible(ppu) || FoundationBattleWideEligible(ppu)) {
         int title = title_eligible(ppu);
+        shadow_battle_page = !title;
         clone_line(ppu, 2);
         if (!title && !FoundationBattleWidePrepareLine(ppu, line, &picture, shadow)) {
             ++rejected; return;
@@ -204,7 +245,7 @@ static void draw_line(const Ppu *ppu, unsigned line, void *unused) {
             if (tx >= center_first && tx <= center_last) {
                 if (word != ppu->vram[at]) { ++tile_mismatches; ++rejected; return; }
             } else if (word != ppu->vram[at]) ++stale_margin_words;
-            shadow[at] = word;
+            set_shadow(at, word);
         }
     }
     clone_line(ppu, 3);
@@ -245,6 +286,7 @@ void FoundationWideDrawFrame(void) {
      * budget. This also preserves original sprite evaluation/overflow flags. */
     PpuSetExtraSideSpace(g_ppu, 0, 0, 0);
     clear_margins(g_ppu);
+    shadow_valid = 0;
     snes_beam_frame_driver_draw_ppu_frame_observed(draw_line, NULL);
     /* Refuse the whole side picture if any line violates the checked contract;
      * never publish a mixture of stale ring columns and reconstructed terrain. */

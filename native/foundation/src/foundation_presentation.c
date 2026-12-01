@@ -113,7 +113,10 @@ void FoundationPresentationInit(void) {
             battle_info, enhanced_pixels, experimental_wide);
 }
 
-int FoundationPresentationScale(void) { return FoundationHdUiEnabled() ? 4 : enhanced_pixels ? 2 : 1; }
+/* The 4x surface exists only for the authored menu-frame art. Frames without
+ * a bound menu frame present at 1x/2x and the GPU scales them; the host
+ * resizes its texture when a menu opens or closes. */
+int FoundationPresentationScale(void) { return FoundationHdUiActive() ? 4 : enhanced_pixels ? 2 : 1; }
 
 void FoundationPresentationAfterFrame(const SnesDesktopHostFrameStats *stats) {
     frame_number = stats->frame;
@@ -214,7 +217,7 @@ int FoundationPresentationDraw(uint8_t *dst, size_t pitch, const uint8_t *field,
     size_t present_pitch = pitch;
     static uint32_t logical[800 * 240];
     static uint32_t intermediate[800 * 480];
-    int hd = FoundationHdUiEnabled();
+    int hd = FoundationHdUiActive();
     if (enhanced_pixels || hd) { dst = (uint8_t *)logical; pitch = w * 4; }
     for (int y = 0; y < h; ++y)
         memcpy(dst + y * pitch, field + y * w * 4, w * 4);

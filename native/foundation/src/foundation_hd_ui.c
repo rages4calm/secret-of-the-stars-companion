@@ -25,6 +25,10 @@ static uint32_t palettes[224][4];
 /* Weights for original palette 1 (navy), 2 (bevel), 3 (highlight). */
 static uint8_t atlas[8][32][32][3];
 static unsigned replaced;
+/* Rows holding at least one binding in the last drawn frame. Only those rows
+ * need clearing, and with none the presenter can skip the 4x surface. */
+static uint8_t bound_rows[224];
+static unsigned bound_row_count;
 static float clamp(float v) { return v < 0 ? 0 : v > 1 ? 1 : v; }
 static void make_art(void) {
     for (unsigned t=0; t<8; ++t) for (unsigned v=0; v<32; ++v) for (unsigned u=0; u<32; ++u) {
@@ -63,9 +67,14 @@ void FoundationHdUiInit(void) {
     fprintf(stderr,"[foundation] hd_menu_frames=%d (host frame art only)\n",enabled);
 }
 int FoundationHdUiEnabled(void) { return enabled; }
+int FoundationHdUiActive(void) { return enabled && bound_row_count != 0; }
 void FoundationHdUiBeginFrame(void) {
     if (!enabled) return;
-    memset(bindings,0,sizeof(bindings)); replaced=0;
+    if (bound_row_count) {
+        for (unsigned y=0;y<224;++y) if (bound_rows[y]) { memset(bindings[y],0,sizeof(bindings[y])); bound_rows[y]=0; }
+        bound_row_count=0;
+    }
+    replaced=0;
     if (!g_snes || !g_snes->cart || !g_rom) { identity=0; return; }
     size_t size=g_snes->cart->romImageSize;
     if (bound_rom==g_rom&&bound_size==size) return;
@@ -80,8 +89,10 @@ static uint32_t rgb15(unsigned c) {
 }
 void FoundationHdUiObserve(const Ppu *p,unsigned line,void *unused) {
     (void)unused;
+    /* MOSAIC enable bits with block size 0 draw 1x1 blocks: no effect. Towns
+     * leave $2106=03 there, so only a real block size refuses the art. */
     if (!enabled||!identity||!p||line<1||line>224||g_ram[0x20]!=1||
-        p->bgmode!=9||PPU_forcedBlank(p)||PPU_brightness(p)!=15||p->mosaic||p->setini||
+        p->bgmode!=9||PPU_forcedBlank(p)||PPU_brightness(p)!=15||(p->mosaic&0xf0)||p->setini||
         !(p->screenEnabled[0]&4)||(p->windowsel&0xf00)||(p->cgadsub&4)||
         PPU_clipMode(p)||PPU_directColor(p)||PPU_bgTileAdr(p,2)!=0x4000||
         p->bgXsc[2]!=0x51||memcmp((const uint8_t *)p->vram+0x8a00,g_rom+0x28a00,128)) return;
@@ -104,6 +115,7 @@ void FoundationHdUiObserve(const Ppu *p,unsigned line,void *unused) {
         bindings[y][x]=(Binding){expected,(uint8_t)(tile-0xa0),(uint8_t)u,(uint8_t)v,1};
         /* Encode flips for quarter-pixel ordering, beyond coarse tile index. */
         bindings[y][x].tile|=(word&0x4000?0x40:0)|(word&0x8000?0x80:0);
+        if (!bound_rows[y]) { bound_rows[y]=1; ++bound_row_count; }
     }
 }
 static uint32_t blend(const uint32_t *pal,const uint8_t *weights) {
@@ -116,7 +128,7 @@ static uint32_t blend(const uint32_t *pal,const uint8_t *weights) {
     return out;
 }
 void FoundationHdUiDraw(uint8_t *dst,size_t pitch,const uint32_t *logical,int w,int h) {
-    if(!enabled||h!=224||(w!=256&&w!=400)) return;
+    if(!enabled||!bound_row_count||h!=224||(w!=256&&w!=400)) return;
     unsigned left=(w-256)/2;
     for(unsigned y=0;y<224;++y) for(unsigned x=0;x<256;++x) {
         const Binding *b=&bindings[y][x];
@@ -128,6 +140,7 @@ void FoundationHdUiDraw(uint8_t *dst,size_t pitch,const uint32_t *logical,int w,
         }
         ++replaced;
     }
-    const char *trace=getenv("SNESRECOMP_FOUNDATION_HD_UI_TRACE");
+    static const char *trace; static int trace_checked;
+    if(!trace_checked) { trace=getenv("SNESRECOMP_FOUNDATION_HD_UI_TRACE"); trace_checked=1; }
     if(trace) { FILE *f=fopen(trace,"a"); if(f) { fprintf(f,"%u,%u\n",snes_frame_counter,replaced); fclose(f); } }
 }
