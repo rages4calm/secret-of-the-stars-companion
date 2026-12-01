@@ -21,6 +21,8 @@ internal static class Program
             }
             string root = Path.GetFullPath(Value("--root") ?? FindRoot());
             string? profile = Value("--profile");
+            // RecompLauncher's headless setup step: no window, plain lines on standard output.
+            if (args.Contains("--recomplauncher-prepare")) return RecompLauncherPrepare.Run(root, Value("--rom"));
             if (Value("--profile-update-test") is string updateTests)
             {
                 ApplicationConfiguration.Initialize();
@@ -144,6 +146,7 @@ internal static class Program
         }
         catch (Exception ex)
         {
+            if (args.Contains("--recomplauncher-prepare")) { Console.WriteLine(ex.Message); return 1; }
             if (diagnostic)
             {
                 int i = Array.IndexOf(args, "--report");

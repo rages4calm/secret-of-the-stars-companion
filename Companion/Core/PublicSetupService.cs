@@ -112,6 +112,13 @@ public static class PublicSetupService
 
     public static async Task<string> BuildAsync(string root, string romPath, IProgress<string>? progress = null, CancellationToken cancellation = default)
     {
+        var receipt = await CompileAsync(root, romPath, progress, cancellation);
+        return AdoptBuild(root, receipt, romPath);
+    }
+
+    /// <summary>Runs the public helper and returns the new compilation receipt without selecting it.</summary>
+    public static async Task<string> CompileAsync(string root, string romPath, IProgress<string>? progress = null, CancellationToken cancellation = default)
+    {
         root = Path.GetFullPath(root); romPath = ValidateRom(romPath);
         var helper = Path.Combine(root, "tools", "build_public_foundation.py");
         RejectLinkedPath(helper);
@@ -151,7 +158,23 @@ public static class PublicSetupService
         await Task.WhenAll(output, errors);
         if (process.ExitCode != 0) throw new InvalidOperationException($"Build exited with code {process.ExitCode}. Inspect {logPath}. Existing profiles and runtime edits were preserved.");
         var created = DiscoverBuilds(root).FirstOrDefault(b => !prior.Contains(b.ReceiptPath)) ?? throw new InvalidOperationException("Build finished without a valid new compilation receipt. Inspect " + logPath);
-        return AdoptBuild(root, created.ReceiptPath, romPath);
+        return created.ReceiptPath;
+    }
+
+    /// <summary>True when a compilation receipt was built from exactly the authored native inputs in this folder.</summary>
+    public static bool MatchesCurrentSource(string root, string receiptPath)
+    {
+        try
+        {
+            var manifestPath = Path.Combine(Path.GetFullPath(root), "native", "foundation", "authored-files.json"); RejectLinkedPath(manifestPath);
+            using var manifest = JsonDocument.Parse(File.ReadAllBytes(manifestPath));
+            using var receipt = JsonDocument.Parse(File.ReadAllBytes(receiptPath));
+            if (!receipt.RootElement.TryGetProperty("authored_inputs", out var built)) return false;
+            var expected = manifest.RootElement.EnumerateObject().ToDictionary(p => p.Name, p => p.Value.GetString());
+            var actual = built.EnumerateObject().ToDictionary(p => p.Name, p => p.Value.GetString());
+            return expected.Count == actual.Count && expected.All(p => actual.TryGetValue(p.Key, out var v) && v == p.Value);
+        }
+        catch (Exception error) when (error is IOException or UnauthorizedAccessException or JsonException or InvalidOperationException) { return false; }
     }
 
     internal static SourceProfile ReadProfile(string profile)

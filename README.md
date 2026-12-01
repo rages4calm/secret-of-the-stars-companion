@@ -12,6 +12,10 @@ The port is feature-complete and available through the ROM-free launcher/source 
 
 **[Download 0.5.14.3](https://github.com/rages4calm/secret-of-the-stars-companion/releases/tag/v0.5.14.3)** | [Build requirements](BUILDING.md)
 
+<a href="https://recomplauncher.com"><picture><source media="(prefers-color-scheme: dark)" srcset="https://recomplauncher.com/assets/press/launcher/badge-light.svg"><img alt="Get it on RecompLauncher" src="https://recomplauncher.com/assets/press/launcher/badge-dark.svg" height="48"></picture></a>
+
+**RecompLauncher:** pick your ROM and RecompLauncher runs Setup for you (the same local build, so the tools in [BUILDING.md](BUILDING.md) are still needed), then Play opens the Companion.
+
 **Linux x86-64 community preview:** extract the source package and run Linux setup with your own clean USA ROM. [Linux download](https://github.com/rages4calm/secret-of-the-stars-companion/releases/tag/v0.5.14.3-linux-preview.1) · [Linux setup instructions](docs/PLATFORMS.md#linux-x86-64-setup).
 
 **Android ARM64 community preview 13:** install the signed APK and choose your own clean USA ROM. First-time setup builds the game locally on the device. [Android download](https://github.com/rages4calm/secret-of-the-stars-companion/releases/tag/v0.5.14.3-platform-preview.13).

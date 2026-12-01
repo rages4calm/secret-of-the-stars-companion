@@ -1,0 +1,34 @@
+{
+  "$schema": "https://recomplauncher.com/schema/recomplauncher.json",
+  "format": 1,
+  "name": "Secret of the Stars Companion",
+  "repo": "rages4calm/secret-of-the-stars-companion",
+  "inputs": [
+    {
+      "id": "game",
+      "label": "Your clean, unheadered Tecmo Secret of the Stars (USA) SNES ROM (.sfc or .smc, 1,572,864 bytes). Headered, patched and other-region copies are not supported.",
+      "formats": [{ "type": "file", "extensions": ["sfc", "smc"] }],
+      "dumps": [{ "name": "USA", "size": 1572864, "crc32": "ef968ed1" }],
+      "destination": "local/recomplauncher/Tecmo Secret of the Stars (USA).sfc"
+    }
+  ],
+  "prepare": {
+    "program": ["Secret of the Stars Companion.exe"],
+    "args": ["--recomplauncher-prepare", "--rom", "{input:game}"],
+    "label": "Building the game from your ROM (needs Git, Python, Rust, CMake, Ninja and Clang; see BUILDING.md)"
+  },
+  "start": {
+    "program": ["Secret of the Stars Companion.exe"]
+  },
+  "saves": [
+    "{install}/local/companion-public/profiles",
+    "{install}/local/companion-public/setup.json"
+  ],
+  "folders": {
+    "saves": [{ "path": "{install}/local/companion-public/profiles" }],
+    "logs": [{ "path": "{install}/local/companion-public/logs" }]
+  },
+  "system": {
+    "windows": { "version": "10" }
+  }
+}
