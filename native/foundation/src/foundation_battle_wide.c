@@ -5,6 +5,7 @@
 #include "foundation_battle_wide.h"
 #include "common_rtl.h"
 #include "sha256.h"
+#include "foundation_field.h"
 #include "snes/cart.h"
 #include "snes/ppu.h"
 #include "snes/snes.h"
@@ -86,9 +87,7 @@ static int Bind(void) {
     if (g_rom == bound_rom && size == bound_size) return identity;
     bound_rom = g_rom; bound_size = size; identity = 0;
     if (size != kImageBytes) return 0;
-    uint8_t hash[32];
-    sha256_compute(bound_rom, size, hash);
-    if (memcmp(hash, clean_hash, sizeof(hash))) return 0;
+    if (!FoundationRomHashMatches(bound_rom, size, clean_hash)) return 0;
     /* Original B8E8/B81B tables: sixteen 8x8-cell grids; each produces
      * exactly one 32x32 tileword map. Unsupported layouts remain absent. */
     for (unsigned selector = 0; selector < kBackdrops; ++selector) {

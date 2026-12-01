@@ -565,8 +565,7 @@ void FoundationWideActorsBeforeFrame(void) {
     if (g_rom != bound_rom || size != bound_size) {
         FoundationWideActorsReset(); bound_rom = g_rom; bound_size = size;
         if (g_rom && size == 1572864) {
-            uint8_t hash[32]; sha256_compute(g_rom, size, hash);
-            identity = !memcmp(hash, clean_hash, sizeof(hash)) && LargeBindRom(g_rom, size);
+            identity = FoundationRomHashMatches(g_rom, size, clean_hash) && LargeBindRom(g_rom, size);
         }
     }
     if ((effect_capture.valid || sequence || queued.valid || transfer_valid || displayed.valid) &&

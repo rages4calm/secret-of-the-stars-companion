@@ -2,6 +2,7 @@
  * Only clean-title current scene0 town entrances are exposed. */
 #include "foundation_map_points.h"
 #include "sha256.h"
+#include "foundation_field.h"
 #include <string.h>
 
 enum { ImageSize=1572864, RamSize=0x20000, MaxPoints=32, MaxExits=512 };
@@ -213,8 +214,7 @@ int FoundationMapPointsBuild(const uint8_t *rom,size_t rom_size,const uint8_t *r
     unsigned scene,unsigned width,unsigned height,int verified_destination,FoundationMapPoint *output,size_t capacity,size_t *count) {
     if(!count)return 0;*count=0;
     if(!rom||rom_size!=ImageSize||!ram||ram_size!=RamSize||!output||capacity>MaxPoints||verified_destination>=337||verified_destination<-1)return 0;
-    uint8_t hash[32];sha256_compute(rom,rom_size,hash);
-    if(memcmp(hash,clean_identity,32))return 0;
+    if(!FoundationRomHashMatches(rom,rom_size,clean_identity))return 0;
     Image image={rom,rom_size};return Build(&image,ram,scene,width,height,verified_destination,output,capacity,count);
 }
 
@@ -257,7 +257,7 @@ void FoundationMapPointsAfterFrame(int verified_destination){
          * identity on title load; checkpoint Reset discards derived points. */
         if(bound_image!=g_rom||bound_size!=size){
             bound_image=g_rom;bound_size=size;bound_identity=0;
-            if(size==ImageSize){uint8_t hash[32];sha256_compute(g_rom,size,hash);bound_identity=!memcmp(hash,clean_identity,32);}
+            if(size==ImageSize){bound_identity=FoundationRomHashMatches(g_rom,size,clean_identity);}
         }
         Image image={g_rom,size};
         if(bound_identity&&verified_destination>=-1&&verified_destination<337)

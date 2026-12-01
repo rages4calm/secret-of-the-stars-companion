@@ -8,6 +8,7 @@
 #include "common_rtl.h"
 #include "cpu_state.h"
 #include "sha256.h"
+#include "foundation_field.h"
 #include "snes/cart.h"
 #include "snes/interp_bridge.h"
 #include "snes/ppu.h"
@@ -73,9 +74,7 @@ static int BindRom(void) {
     DiscardPass();
     DiscardColumn();
     if (size == kImageSize) {
-        uint8_t hash[32];
-        sha256_compute(g_rom, size, hash);
-        identity_ok = !memcmp(hash, clean_identity, sizeof(hash));
+        identity_ok = FoundationRomHashMatches(g_rom, size, clean_identity);
         /* Exact LoROM offsets, after the whole-image identity gate. */
         identity_ok = identity_ok && g_rom[0xcb2e] == 0x8d &&
             g_rom[0xcb2f] == 0x18 && g_rom[0xcb30] == 0x21 &&

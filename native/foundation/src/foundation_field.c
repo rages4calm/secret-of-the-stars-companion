@@ -345,9 +345,7 @@ int FoundationFieldBind(const uint8_t *rom, size_t image_size) {
     source_rom = rom;
     source_size = image_size;
     if (!rom || image_size != ORIGINAL_IMAGE_SIZE) return 0;
-    uint8_t hash[32];
-    sha256_compute(rom, image_size, hash);
-    identity_ok = !memcmp(hash, clean_identity, sizeof(hash));
+    identity_ok = FoundationRomHashMatches(rom, image_size, clean_identity);
     if (!identity_ok) return 0;
     return identity_ok;
 }

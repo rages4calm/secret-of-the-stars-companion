@@ -5,6 +5,7 @@
 #include "common_rtl.h"
 #include "cpu_state.h"
 #include "sha256.h"
+#include "foundation_field.h"
 #include "snes/interp_bridge.h"
 #include "snes/snes.h"
 #include "snes/cart.h"
@@ -59,9 +60,8 @@ void FoundationClearBeforeFrame(void) {
     if (bound_rom == g_rom && bound_size == size) return;
     FoundationClearReset(); bound_rom = g_rom; bound_size = size;
     if (size != 1572864) return;
-    uint8_t hash[32]; sha256_compute(g_rom, size, hash);
     static const uint8_t instructions[] = {0x8d,0x18,0x21,0x88,0xd0,0xfa,0x60};
-    identity = !memcmp(hash, clean_hash, 32) && !memcmp(g_rom + 0xcb2e, instructions, sizeof(instructions));
+    identity = FoundationRomHashMatches(g_rom, size, clean_hash) && !memcmp(g_rom + 0xcb2e, instructions, sizeof(instructions));
 }
 
 static int Context(const CpuState *cpu, uint32_t pc) {

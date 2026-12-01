@@ -253,9 +253,16 @@ int FoundationPresentationDraw(uint8_t *dst, size_t pitch, const uint8_t *field,
     }
     dst = present_dst; pitch = present_pitch;
     int output_w = w * FoundationPresentationScale(), output_h = h * FoundationPresentationScale();
-    /* Opt-in proof capture of the actual composed host surface. */
-    const char *path = getenv("SNESRECOMP_FOUNDATION_PRESENT_CAPTURE");
-    const char *at = getenv("SNESRECOMP_FOUNDATION_CAPTURE_AT");
+    /* Opt-in diagnostic captures. The environment is read once, not per frame. */
+    static int capture_env_read;
+    static const char *path, *at, *sequence, *directory;
+    if (!capture_env_read) {
+        path = getenv("SNESRECOMP_FOUNDATION_PRESENT_CAPTURE");
+        at = getenv("SNESRECOMP_FOUNDATION_CAPTURE_AT");
+        sequence = getenv("SNESRECOMP_FOUNDATION_CAPTURE_SEQUENCE");
+        directory = getenv("SNESRECOMP_FOUNDATION_CAPTURE_DIR");
+        capture_env_read = 1;
+    }
     static unsigned captured;
     if (path && at && frame_number == (unsigned)strtoul(at, NULL, 10) && captured != frame_number) {
         FILE *file = fopen(path, "wb");
@@ -268,8 +275,6 @@ int FoundationPresentationDraw(uint8_t *dst, size_t pitch, const uint8_t *field,
     }
     /* Finite diagnostic snapshots of the composed surface; state_dump's
      * framebuffer intentionally crops the authentic 256-column center. */
-    const char *sequence = getenv("SNESRECOMP_FOUNDATION_CAPTURE_SEQUENCE");
-    const char *directory = getenv("SNESRECOMP_FOUNDATION_CAPTURE_DIR");
     static unsigned sequence_captured;
     if (sequence && directory && frame_number != sequence_captured) {
         for (const char *p = sequence; *p;) {

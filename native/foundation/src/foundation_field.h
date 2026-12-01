@@ -1,6 +1,26 @@
 #pragma once
 #include <stddef.h>
 #include <stdint.h>
+#include <string.h>
+#include "sha256.h"
+
+/* Whole-image SHA-256 identity, remembered per translation unit for the
+ * (buffer, size) pair. The host ROM image is never written after it is
+ * loaded, so a checkpoint load or rewind (which resets each module's own
+ * binding) reuses the digest instead of hashing 1.5 MB again per module.
+ * A test that mutates a ROM buffer in place must use a new buffer. */
+static inline int FoundationRomHashMatches(const uint8_t *rom, size_t size,
+                                           const uint8_t expected[32]) {
+    static const uint8_t *hashed_rom;
+    static size_t hashed_size;
+    static uint8_t digest[32];
+    if (!rom) return 0;
+    if (rom != hashed_rom || size != hashed_size) {
+        sha256_compute(rom, size, digest);
+        hashed_rom = rom; hashed_size = size;
+    }
+    return !memcmp(digest, expected, 32);
+}
 
 typedef struct Ppu Ppu;
 

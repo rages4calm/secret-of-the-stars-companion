@@ -5,6 +5,7 @@
 #include "common_rtl.h"
 #include "cpu_state.h"
 #include "sha256.h"
+#include "foundation_field.h"
 #include "snes/cart.h"
 #include "snes/interp_bridge.h"
 #include "snes/ppu.h"
@@ -41,13 +42,12 @@ void FoundationColumnLookupBeforeFrame(void) {
     if (bound_rom == g_rom && bound_size == size) return;
     FoundationColumnLookupReset(); bound_rom = g_rom; bound_size = size;
     if (size != 1572864) return;
-    uint8_t hash[32]; sha256_compute(g_rom, size, hash);
     static const uint8_t instructions[] = {
         0xad,0x20,0x05,0x29,0xff,0x00,0x0a,0x0a,0x0a,0x85,0x1b,
         0xa5,0x35,0x0a,0x18,0x65,0x1b,0x85,0x1b,0xc2,0x20,
         0xa4,0x1b,0xb7,0x29
     };
-    identity = !memcmp(hash, clean_hash, 32) &&
+    identity = FoundationRomHashMatches(g_rom, size, clean_hash) &&
         !memcmp(g_rom + 0xb4f3, instructions, sizeof(instructions));
 }
 
