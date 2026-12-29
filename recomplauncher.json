@@ -18,7 +18,8 @@
     "label": "Building the game from your ROM (Windows needs Git, Python, Rust, CMake, Ninja and Clang, see BUILDING.md; Linux needs nothing else)"
   },
   "start": {
-    "program": ["Secret of the Stars Companion.exe", "Secret-of-the-Stars-Linux-x64.AppImage"]
+    "program": ["Secret of the Stars Companion.exe", "Secret-of-the-Stars-Linux-x64.AppImage"],
+    "args": ["--launcher"]
   },
   "saves": [
     "{install}/local/companion-public/profiles",
