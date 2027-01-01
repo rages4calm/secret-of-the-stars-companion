@@ -10,11 +10,13 @@
 
 The port is feature-complete and available through the ROM-free launcher/source package. Campaign playtesting and bug fixes continue. Setup builds it locally from your own ROM. Player reports guide further bug fixes; campaign and story feedback is separate from the developer checks described below.
 
-**[Download 0.5.14.7](https://github.com/rages4calm/secret-of-the-stars-companion/releases/tag/v0.5.14.7)** | [Build requirements](BUILDING.md)
+**[Download 0.5.14.7](https://github.com/rages4calm/secret-of-the-stars-companion/releases/tag/v0.5.14.7)** | [Build from source](BUILDING.md)
 
 <a href="https://recomplauncher.com"><picture><source media="(prefers-color-scheme: dark)" srcset="https://recomplauncher.com/assets/press/launcher/badge-light.svg"><img alt="Get it on RecompLauncher" src="https://recomplauncher.com/assets/press/launcher/badge-dark.svg" height="48"></picture></a>
 
-**RecompLauncher:** pick your ROM and RecompLauncher runs Setup for you, then Play opens the Companion. On Windows the tools in [BUILDING.md](BUILDING.md) are needed; on Linux everything is included.
+**RecompLauncher:** pick your ROM and RecompLauncher runs Setup for you, then Play opens the Companion. Everything it needs is included.
+
+**Windows:** download the Windows ZIP from the release (not "Source code"), extract it, open **Secret of the Stars Companion.exe**, choose your ROM and run Game setup. There is nothing else to install.
 
 **Linux x86-64:** download the AppImage, make it executable and open it. Choose your ROM, then run Game setup. It has not been tested on many PCs yet, so reports help. [Linux download](https://github.com/rages4calm/secret-of-the-stars-companion/releases/tag/v0.5.14.7) · [Linux notes](docs/PLATFORMS.md#linux-appimage).
 
@@ -82,7 +84,7 @@ The preceding [0.3.5 continuation](docs/FOUNDATION-CIRCUS-PRIEST-2026-10-11.md) 
 
 ## Build from your own ROM
 
-[Download the WIP launcher/source package](https://github.com/rages4calm/secret-of-the-stars-companion/releases), extract it and open **Start Secret of the Stars Companion.cmd**. Its Game setup page validates your owned ROM and builds the native game locally. The package includes the launcher, authored source and notices; it does not include a playable game binary or original game data. Install the prerequisites in [BUILDING.md](BUILDING.md) first.
+[Download the WIP launcher/source package](https://github.com/rages4calm/secret-of-the-stars-companion/releases), extract it and open **Start Secret of the Stars Companion.cmd**. Its Game setup page validates your owned ROM and builds the native game locally. The package includes the launcher, the build tools, authored source and notices; it does not include a playable game binary or original game data. Everything setup needs is in the package.
 
 Developers can also build from this source snapshot:
 

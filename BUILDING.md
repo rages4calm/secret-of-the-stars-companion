@@ -6,7 +6,8 @@ Current package: **0.5.14.7**, native **0.5.14 / Companion 0.4.0**.
 This repository is a source snapshot. Source-first Companion can build the native
 foundation from an owned ROM and launch an isolated profile without private
 fixtures. The ROM-free portable launcher package includes the self-contained
-GUI and authored source; native setup still requires the tools below.
+GUI and authored source; its `setup` folder brings the build tools, so
+players need none of the tools below. They are for working from a source checkout.
 Compilation status stays explicit. Never copy another build's qualification receipt.
 
 ## Requirements
@@ -298,7 +299,7 @@ checks and automatic GUI release updates remain open.
 After building Companion from the current authored snapshot:
 
 ```powershell
-python tools/package_companion.py --companion-receipt "<build>/source-companion-receipt.json" --output "local/packages/companion-source-first.zip"
+python tools/package_companion.py --companion-receipt "<build>/source-companion-receipt.json" --setup "<setup folder>" --output "local/packages/companion-source-first.zip"
 ```
 
 This adds exactly one self-contained GUI EXE to Git-tracked authored source and
@@ -306,7 +307,8 @@ retained notices. Native executables, generated game code, ROMs, artwork/audio,
 checkpoints and player profiles are excluded. Extract into a fresh folder and
 run `python tools/verify_companion_package.py "<extracted folder>"` to compare
 package files with its integrity manifest, then open the root EXE or CMD.
-GUI startup needs no .NET SDK; native source setup still needs the prerequisites.
+Nothing else has to be installed. `tools/package_windows.py` makes the setup folder; see
+[docs/PLATFORMS.md](docs/PLATFORMS.md#windows). Without `--setup`, players need the prerequisites.
 The integrity manifest is not publisher authentication or gameplay certification.
 Configured profiles use absolute receipt paths; keep their project root stable.
 

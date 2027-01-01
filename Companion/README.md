@@ -12,7 +12,8 @@ The kit draws the pages; this folder says what this game can do.
 | `Core/` | Settings files, profiles, source builds and updates, with no window code |
 | `GameRun.cs`, `Commands.cs` | Starting the game, and the checks below |
 | `Program.cs`, `Companion.csproj` | Windows |
-| `desktop/`, `LinuxPackage.cs` | Linux (Avalonia) |
+| `desktop/` | Linux (Avalonia) |
+| `SetupPackage.cs` | The build tools inside the Windows and Linux packages |
 | `android/`, `Core/PhoneGame.cs` | Android (Avalonia), with the game screen and touch controls in Java |
 
 ## Settings and saves

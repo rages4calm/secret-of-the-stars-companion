@@ -12,7 +12,7 @@ internal static class Program
     {
         try
         {
-            LinuxPackage.Use();
+            SetupPackage.Use();
             var root = HostPlatform.FindRoot(Commands.Value(args, "--root"));
             var profile = Commands.Value(args, "--profile");
             if (Commands.Run(root, args) is { } code) return code;

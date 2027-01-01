@@ -356,7 +356,7 @@ public sealed class GameAdapter : JsonGameAdapterBase, IRetroAchievementsGame, I
             {
                 var missing = BuildTools.Where(tool => FindOnPath(tool) is null).ToArray();
                 if (missing.Length > 0)
-                    throw new InvalidOperationException("Missing build tools: " + string.Join(", ", missing) + ". Install Git, Python 3.11+, Rust (rustup), CMake, Ninja and LLVM Clang, add them to PATH, then run setup again. See BUILDING.md.");
+                    throw new InvalidOperationException("This folder has no build tools. Download the Windows ZIP from the Releases page (not \"Source code\"), extract all of it and open the Companion there. To build from source instead, these are missing: " + string.Join(", ", missing) + ". See BUILDING.md.");
             }
             progress.Report(new("Building the game from your ROM. The first time takes " + (PublicSetupService.BundledBuild is null ? "15 to 30" : "10 to 40") + " minutes.", 0.01));
             receipt = await PublicSetupService.CompileAsync(root, rom, new BuildProgress(progress), cancellationToken).ConfigureAwait(false);

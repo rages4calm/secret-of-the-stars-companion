@@ -24,7 +24,7 @@ def main():
     p.add_argument('--source-build',type=Path,required=True,
                    help='Private output from --prepare-platform-sources or an existing public-helper build')
     p.add_argument('--runtime',type=Path,required=True,help='Matching pinned patched runtime, with submodules')
-    p.add_argument('--platform',choices=['linux','android'],required=True)
+    p.add_argument('--platform',choices=['windows','linux','android'],required=True)
     p.add_argument('--output',type=Path,required=True,help='Fresh private platform output; existing paths refused')
     p.add_argument('--sdl-source',type=Path,help='Matching SDL3 source including android-project Java')
     p.add_argument('--cmake',default='cmake')
@@ -77,7 +77,7 @@ def main():
         if not (project/'platforms/application.cmake').is_file():p.error('Prepared source predates Android shared target adapter; use next public-helper source build')
     out.mkdir(parents=True)
     definitions=['-DCMAKE_BUILD_TYPE=Release','-DSNESRECOMP_ROOT='+runtime.as_posix(),'-DSOTS_ARCH_NATIVE_SOURCE='+arch.as_posix(),'-DSNESRECOMP_FRAME_IMPL=HLE','-DSNESRECOMP_EXECUTION_DEFAULT=off','-DSNESRECOMP_ENABLE_NET=OFF']
-    if args.platform == 'linux':
+    if args.platform != 'android':
         # Use the runtime's hash-pinned SDL3 release unless an explicit donor is supplied.
         definitions.extend(('-DSNESRECOMP_SDL_BACKEND=SDL3', '-DCMAKE_DISABLE_FIND_PACKAGE_SDL3=ON'))
     if args.sdl_source:

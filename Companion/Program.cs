@@ -11,6 +11,7 @@ internal static class Program
     {
         try
         {
+            SetupPackage.Use();
             string root = HostPlatform.FindRoot(Commands.Value(args, "--root"));
             return Commands.Run(root, args) ?? CompanionApplication.Run(new GameAdapter(root, Commands.Value(args, "--profile")), args);
         }

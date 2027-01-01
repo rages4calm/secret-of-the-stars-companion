@@ -1,7 +1,7 @@
 """Package a relocatable, ROM-free Companion EXE and its authored build source.
 
 Native game binaries, generated game bodies and player profiles are excluded.
-This package is a source-first launcher; native compilation still needs tools.
+With --setup (package_windows.py) the package also brings the tools that build the game, so players install nothing.
 """
 from pathlib import Path, PurePosixPath
 import argparse, hashlib, json, subprocess, zipfile
@@ -16,6 +16,7 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--companion-receipt', type=Path, required=True)
     parser.add_argument('--output', type=Path, required=True, help='New ZIP; existing archives are preserved')
+    parser.add_argument('--setup', type=Path, help='Setup folder from package_windows.py; without it players need the tools in BUILDING.md')
     args = parser.parse_args()
     output = args.output.resolve()
     if output.exists(): raise ValueError('Output already exists; choose a new archive.')
@@ -47,6 +48,17 @@ def main():
         library = (binary.parent/name).read_bytes()
         if digest(library) != expected: raise ValueError('Library differs from its receipt: '+name)
         entries[name] = library; libraries[name] = expected
+    if args.setup:
+        import package_windows
+        setup = args.setup.resolve(strict=True)
+        package_windows.check_private(setup)
+        bundle = json.loads((setup/'bundle.json').read_bytes())
+        expected = {**bundle['files'], **{'bin/'+name: value for name, value in bundle['native_tools'].items()}}
+        found = {path.relative_to(setup).as_posix(): path.read_bytes() for path in setup.rglob('*') if path.is_file() and '__pycache__' not in path.parts}
+        if {name: digest(value) for name, value in found.items() if name != 'bundle.json'} != expected: raise ValueError('Setup folder differs from its own record.')
+        if json.loads(found['repository/native/foundation/authored-files.json']) != json.loads(entries['native/foundation/authored-files.json']):
+            raise ValueError('Setup folder was made from another version of the game source.')
+        entries.update({'setup/'+name: value for name, value in found.items()})
     executable = 'Secret of the Stars Companion.exe'
     entries[executable] = data
     metadata = {'schema':1,'component':'Companion','status':'compiled_unqualified',
@@ -54,7 +66,7 @@ def main():
         'source_manifest_sha256':digest(entries['Companion/authored-files.json']),
         'files':{name:digest(value) for name,value in sorted(entries.items())},
         'game_data_included':False,'native_game_included':False,
-        'limits':'ROM-free self-contained GUI, authored source and reviewed documentation captures. Native source build needs an owned ROM and development tools; no gameplay qualification is implied.'}
+        'limits':'ROM-free self-contained GUI, authored source and reviewed documentation captures. Building the game needs an owned ROM'+(', and everything else is included' if args.setup else ' and development tools')+'; no gameplay qualification is implied.'}
     entries['portable-companion.json'] = (json.dumps(metadata,indent=2)+'\n').encode()
     output.parent.mkdir(parents=True,exist_ok=True)
     with zipfile.ZipFile(output,'x',compression=zipfile.ZIP_DEFLATED) as archive:

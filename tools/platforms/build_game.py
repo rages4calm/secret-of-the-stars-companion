@@ -1,6 +1,6 @@
-"""Build the game from the player's ROM inside the Linux Companion package.
+"""Build the game from the player's ROM inside the Windows or Linux Companion package.
 
-Runs in the package's own Python, with its own Zig compiler, ROM analyzer and pinned sources. The package may be a
+Runs in the package's own Python, with its own Zig compiler, ROM analyzer and pinned sources. The Linux package is a
 read-only AppImage: everything written goes to the work folder and the finished build folder. Progress is printed as
 SOTS_SETUP:<step>, SOTS_UNITS:<done>/<total> and SOTS_ERROR:<reason> lines, like the Android setup.
 """
@@ -15,12 +15,16 @@ import shutil
 import subprocess
 import sys
 
-TARGET = 'x86_64-linux-gnu.2.31'
-GAME = 'SecretOfTheStarsSNESRecomp'
+WINDOWS = os.name == 'nt'
+PROGRAM = '.exe' if WINDOWS else ''
+TARGET = 'x86_64-windows-gnu' if WINDOWS else 'x86_64-linux-gnu.2.31'
+GAME = 'SecretOfTheStarsSNESRecomp' + PROGRAM
+LIBRARIES = (('winhttp', 'dbghelp', 'opengl32', 'dinput8', 'comdlg32', 'winmm', 'setupapi', 'imm32', 'version', 'ole32', 'oleaut32', 'uuid', 'advapi32',
+              'shell32', 'gdi32', 'user32', 'pthread') if WINDOWS else ('m', 'dl', 'pthread'))
 ARCHITECTURE_C = 'arch_native/sots_arch78.generated.c'
 LEGACY_REGIONS_C = 'project/src/gen/native_regions_v2.c'
-# The same first-run settings as the Windows build (tools/build_public_foundation.py), with OpenGL for Direct3D 11.
-CONFIG = ('[Graphics]\nRenderer=opengl\nFullscreen=0\nVSync=1\nNewRenderer=0\nWidescreen=0\n'
+# The same first-run settings as the Windows build (tools/build_public_foundation.py), with OpenGL on Linux.
+CONFIG = ('[Graphics]\nRenderer=' + ('direct3d11' if WINDOWS else 'opengl') + '\nFullscreen=0\nVSync=1\nNewRenderer=0\nWidescreen=0\n'
           '[Sound]\nEnableAudio=1\nAudioFreq=32040\nAudioChannels=2\nAudioSamples=512\n[General]\nAutosave=0\nSkipLauncher=1\n')
 STATE_ABI = ('src/foundation_state.c', 'src/foundation_state.h', 'src/game_rtl.c', 'src/game_rtl.h', 'src/variables.h')
 
@@ -28,6 +32,13 @@ STATE_ABI = ('src/foundation_state.c', 'src/foundation_state.h', 'src/game_rtl.c
 def default_jobs():
     """One compiler for each processor, and no more than the free memory allows."""
     count = len(os.sched_getaffinity(0)) if hasattr(os, 'sched_getaffinity') else os.cpu_count() or 1
+    if WINDOWS:
+        import ctypes
+        state = (ctypes.c_uint64 * 8)()   # MEMORYSTATUSEX: its size comes first, free physical memory third
+        ctypes.cast(state, ctypes.POINTER(ctypes.c_uint32))[0] = 64
+        known = ctypes.windll.kernel32.GlobalMemoryStatusEx(state)
+        # One processor stays free, so the computer can still be used meanwhile.
+        return max(1, min(count - 1, state[2] // 1_500_000_000 if known else 4, 12))
     try:
         free = int(re.search(r'MemAvailable:\s+(\d+)', Path('/proc/meminfo').read_text()).group(1)) // 1_500_000
     except (OSError, AttributeError):
@@ -70,7 +81,7 @@ def compile_game(recipe, capsule, generated, zig, work, output, jobs):
     print(f'SOTS_UNITS:0/{len(tasks)}', flush=True)
     # The first compiler run fills Zig's cache with the C library; the others then share it.
     (work / 'warm.cpp').write_text('#include <vector>\nint main() { return (int)std::vector<int>().size(); }\n')
-    run([zig, 'c++', '-target', TARGET, work / 'warm.cpp', '-o', work / 'warm'])
+    run([zig, 'c++', '-target', TARGET, work / 'warm.cpp', '-o', work / ('warm' + PROGRAM)])
     with ThreadPoolExecutor(jobs) as pool:
         pending = [pool.submit(run, [*driver(source), *flags, '-c', source, '-o', target])
                    for (source, flags), target in zip(tasks, objects)]
@@ -84,7 +95,11 @@ def compile_game(recipe, capsule, generated, zig, work, output, jobs):
     # A response file, because this many paths can pass the command line limit.
     listing = work / 'objects.rsp'
     listing.write_text('\n'.join('"' + path.as_posix() + '"' for path in objects) + '\n', encoding='utf-8')
-    run([zig, 'c++', '-target', TARGET, '-s', '-o', output, '@' + str(listing), capsule / 'lib/libSDL3.a', '-lm', '-ldl', '-lpthread'])
+    run([zig, 'c++', '-target', TARGET, '-s', '-o', output, '@' + str(listing), capsule / 'lib/libSDL3.a', *('-l' + name for name in LIBRARIES)])
+    if WINDOWS:
+        sys.path.insert(0, str(capsule / 'repository/tools'))
+        import embed_pe_icon
+        output.write_bytes(embed_pe_icon.embed(output.read_bytes(), (capsule / 'repository/assets/icons/sots-game.ico').read_bytes())[0])
 
 
 def receipt_for(capsule, bundle, executable):
@@ -95,7 +110,7 @@ def receipt_for(capsule, bundle, executable):
     identity = re.search(r'FoundationStateIdentity\(void\).*?return "([^"]+)"', state).group(1)
     abi = '\n'.join(authored[name] for name in STATE_ABI) + '\n' + bundle['runtime_pin'] + '\n' + sha256(capsule / 'repository/patches/runtime-foundation.patch')
     return {
-        'status': 'compiled_unqualified', 'public_build': True, 'platform': 'linux-x86_64', 'compiler_target': TARGET,
+        'status': 'compiled_unqualified', 'public_build': True, 'platform': 'windows-x86_64' if WINDOWS else 'linux-x86_64', 'compiler_target': TARGET,
         'version': (source / 'VERSION').read_text().strip(), 'rom_sha256': bundle['rom_sha256'], 'rom_copied': False,
         'runtime_pin': bundle['runtime_pin'], 'executable_sha256': sha256(executable), 'authored_inputs': authored,
         'checkpoint_schema': {'identity': identity, 'writes': version, 'reads': list(range(1, version + 1))},
@@ -120,7 +135,7 @@ def build(args):
     if output.exists():
         raise FileExistsError(f'The build folder already exists: {output}')
     work.mkdir(parents=True)
-    os.environ['TMPDIR'] = str(work)
+    os.environ['TMPDIR'] = os.environ['TEMP'] = os.environ['TMP'] = str(work)
     try:
         inputs = work / 'inputs'
         for name in ('repository', 'runtime'):   # generation writes into its own copy
@@ -137,10 +152,15 @@ def build(args):
         compiling.mkdir()
         game = staged / 'build' / GAME
         compile_game(json.loads((capsule / 'recipe.json').read_bytes()), capsule, generated,
-                     (args.zig or tools / 'zig/zig').resolve(strict=True), compiling, game, args.jobs or default_jobs())
-        header = game.read_bytes()[:20]
-        if not header.startswith(b'\x7fELF\x02\x01') or header[18:20] != b'\x3e\x00':
-            raise RuntimeError('The compiler did not produce a Linux x86-64 program.')
+                     (args.zig or tools / ('zig/zig' + PROGRAM)).resolve(strict=True), compiling, game, args.jobs or default_jobs())
+        header = game.read_bytes()[:1024]
+        if WINDOWS:
+            start = int.from_bytes(header[60:64], 'little')
+            right = header[:2] == b'MZ' and header[start:start + 6] == b'PE\0\0\x64\x86'
+        else:
+            right = header.startswith(b'\x7fELF\x02\x01') and header[18:20] == b'\x3e\x00'
+        if not right:
+            raise RuntimeError('The compiler did not produce a program for this computer.')
         game.chmod(0o755)
         (staged / 'profile/config.ini').write_text(CONFIG, encoding='ascii', newline='\n')
         (staged / 'profile/foundation.ini').write_text(bundle['first_run_foundation_ini'], encoding='ascii', newline='\n')
@@ -162,7 +182,7 @@ def main():
     # For checking the package on another system.
     parser.add_argument('--tools', type=Path, help=argparse.SUPPRESS)
     parser.add_argument('--zig', type=Path, help=argparse.SUPPRESS)
-    parser.add_argument('--analyzer', default='analyzer', help=argparse.SUPPRESS)
+    parser.add_argument('--analyzer', default='analyzer' + PROGRAM, help=argparse.SUPPRESS)
     parser.add_argument('--generated', type=Path, help=argparse.SUPPRESS)
     build(parser.parse_args())
 

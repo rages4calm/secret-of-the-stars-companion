@@ -46,7 +46,7 @@ Texts named here are in the `licenses` folder.
 - **Linux and Android:** Avalonia, MicroCom and Tmds.DBus (`AVALONIA-MIT.txt`), SkiaSharp and
   HarfBuzzSharp with Skia and HarfBuzz (`SKIASHARP-LICENSE.txt`, `SKIASHARP-THIRD-PARTY-NOTICES.txt`),
   and SDL3 (zlib license).
-- **Linux and Android game setup:** Zig, CPython and the pinned runtime, each with its own license
+- **Game setup:** Zig, CPython and the pinned runtime, each with its own license
   in the setup folder's `notices`, Python and runtime folders.
 - **Android:** AndroidX and Kotlin libraries, Apache License 2.0.
 - **Linux AppImage:** the [AppImage type 2 runtime](https://github.com/AppImage/type2-runtime), MIT.

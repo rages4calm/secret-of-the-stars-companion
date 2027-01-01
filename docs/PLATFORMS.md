@@ -1,7 +1,25 @@
-# Linux and Android
+# Windows, Linux and Android
 
 Every player builds the game on their own machine from their own clean USA ROM. Generated game
 code and the finished game stay there; no package contains them.
+
+## Windows
+
+The ZIP is the Companion with everything setup needs in its `setup` folder: Python, the ROM analyzer,
+the Zig compiler, SDL3 and the pinned sources. Extract it, open the Companion, choose your ROM and
+run **Game setup**. It takes about 10 to 40 minutes, once per version.
+
+To make the setup folder, prepare the private sources as described under
+[Reuse a prepared native build](#reuse-a-prepared-native-build), then:
+
+```sh
+python tools/platforms/prepare.py --platform windows --configure --sdl-source <SDL3 3.4.10> \
+  --source-build <private sources> --runtime <pinned runtime> --output <new folder>
+python tools/package_windows.py --setup <new folder> --source-build <private sources> --runtime <pinned runtime> \
+  --windows-build <configured folder>/build --sdl-source <SDL3 3.4.10> --zig <Zig 0.15.2> --python <CPython 3.14>
+```
+
+`tools/package_companion.py --setup` adds it to the release ZIP.
 
 ## Linux: AppImage
 

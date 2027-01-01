@@ -42,9 +42,10 @@ def run(command, **options):
     subprocess.run(list(map(str, command)), check=True, **options)
 
 
-def export_recipe(args, capsule, sdl_build):
-    """The compile commands CMake gives for Linux, with their inputs copied into the setup folder."""
-    build, private, runtime = args.linux_build.resolve(), args.source_build.resolve(), args.runtime.resolve()
+def export_recipe(args, capsule, sdl_build, target=TARGET, build=None):
+    """The compile commands CMake gives for the game, with their inputs copied into the setup folder."""
+    target_name = target
+    build, private, runtime = (build or args.linux_build).resolve(), args.source_build.resolve(), args.runtime.resolve()
     project = private / 'project'
     roots = ((project / 'src/gen', 'generated', 'project/src/gen'), (project / 'recomp', 'generated', 'project/recomp'),
              (private / 'arch_native', 'generated', 'arch_native'), (project, 'capsule', 'repository/native/foundation'),
@@ -99,7 +100,7 @@ def export_recipe(args, capsule, sdl_build):
             copy(Path(row['file']).resolve(), relative)
         units.append({'owner': owner, 'source': relative, 'flags': flags})
     if len(units) < 100 or sum(unit['owner'] == 'generated' for unit in units) < 10:
-        raise ValueError('The Linux build folder does not describe the game.')
+        raise ValueError('The build folder does not describe the game.')
     header = lambda path: path.suffix.lower() in {'.h', '.hpp', '.inc'}
     for folder, relative, option in includes:
         if option == '-include':
@@ -108,16 +109,16 @@ def export_recipe(args, capsule, sdl_build):
         for path in folder.rglob('*'):
             if path.is_file() and header(path) and relocate(str(path))[0] == 'capsule':
                 copy(path, relocate(str(path))[1])
-    (capsule / 'recipe.json').write_text(json.dumps({'format': 1, 'target': TARGET, 'units': units}, indent=2) + '\n', encoding='utf-8')
+    (capsule / 'recipe.json').write_text(json.dumps({'format': 1, 'target': target_name, 'units': units}, indent=2) + '\n', encoding='utf-8')
     print(f'Recipe: {len(units)} compile units, {len(copied)} inputs')
 
 
-def zig_files(zig):
+def zig_files(zig, includes=ZIG_INCLUDES, unused=ZIG_UNUSED):
     for path in sorted(zig.rglob('*')):
         name = path.relative_to(zig).as_posix()
-        if not path.is_file() or any(name == item or name.startswith(item + '/') for item in ZIG_UNUSED):
+        if not path.is_file() or any(name == item or name.startswith(item + '/') for item in unused):
             continue
-        if name.startswith('lib/libc/include/') and name.split('/')[3] not in ZIG_INCLUDES:
+        if name.startswith('lib/libc/include/') and name.split('/')[3] not in includes:
             continue
         yield path, name
 
@@ -158,7 +159,7 @@ def build_tools(args):
     run(['clang', '--target=x86_64-linux-gnu', '--sysroot=' + os.environ['LINUX_SYSROOT'], '--gcc-toolchain=' + os.environ['LINUX_SYSROOT'] + '/usr',
          '-fuse-ld=lld', '-static-libgcc', '-shared', '-s', '-Wl,-soname,libSDL3.so.0', '-Wl,--version-script=' + str(exports), '-Wl,--whole-archive', capsule / 'lib/libSDL3.a',
          '-Wl,--no-whole-archive', '-lm', '-ldl', '-lpthread', '-o', capsule / 'lib/libSDL3.so.0'])
-    shutil.copyfile(PLATFORMS / 'linux/build_game.py', capsule / 'build_game.py')
+    shutil.copyfile(PLATFORMS / 'build_game.py', capsule / 'build_game.py')
     shutil.copyfile(android / 'phone_compile.py', capsule / 'phone_compile.py')
     notices = capsule / 'notices'
     notices.mkdir()

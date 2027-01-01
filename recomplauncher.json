@@ -15,7 +15,7 @@
   "prepare": {
     "program": ["Secret of the Stars Companion.exe", "Secret-of-the-Stars-Linux-x64.AppImage"],
     "args": ["--recomplauncher-prepare", "--rom", "{input:game}"],
-    "label": "Building the game from your ROM (Windows needs Git, Python, Rust, CMake, Ninja and Clang, see BUILDING.md; Linux needs nothing else)"
+    "label": "Building the game from your ROM (10 to 40 minutes, once per version)"
   },
   "start": {
     "program": ["Secret of the Stars Companion.exe", "Secret-of-the-Stars-Linux-x64.AppImage"],

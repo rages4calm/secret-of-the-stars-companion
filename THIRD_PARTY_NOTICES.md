@@ -14,7 +14,7 @@ repository.
 | rcheevos 12.5.0 | MIT, RetroAchievements; [verbatim license](licenses/RCHEEVOS-MIT.txt), scoped to `native/foundation/third_party/rcheevos` (unchanged upstream f87c0de9) |
 | Avalonia, MicroCom, Tmds.DBus (Linux and Android Companion) | MIT; [AVALONIA-MIT.txt](licenses/AVALONIA-MIT.txt) |
 | SkiaSharp, HarfBuzzSharp (Linux and Android Companion) | MIT; [license](licenses/SKIASHARP-LICENSE.txt), [notices for the libraries inside](licenses/SKIASHARP-THIRD-PARTY-NOTICES.txt) |
-| Zig, CPython, Rust analyzer (Linux and Android game setup) | Zig MIT, Python PSF license; texts are packed with the tools |
+| Zig, CPython, Rust analyzer (game setup) | Zig MIT, Python PSF license (with the licenses of OpenSSL and the other libraries it includes); texts are packed with the tools |
 | SDL3, fetched at build time | zlib license, Sam Lantinga and contributors; [pinned upstream license](https://github.com/libsdl-org/SDL/blob/release-3.4.10/LICENSE.txt) |
 
 Runtime source is fetched separately by the developer helper. The patch keeps

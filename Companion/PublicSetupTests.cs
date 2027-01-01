@@ -99,6 +99,8 @@ internal static class PublicSetupTests
             // Exercise async failure/cancellation using an authored disposable
             // failure helper; never fabricate a successful build or receipt.
             var tools = Path.Combine(isolated, "tools"); Directory.CreateDirectory(tools);
+            // The stand-in helper below takes the developer route; a package with its own tools would really build.
+            PublicSetupService.BundledBuild = null;
             var helper = Path.Combine(tools, "build_public_foundation.py");
             File.WriteAllText(helper, "import sys\nfor i in range(3000):\n print('stdout diagnostic '+str(i)+' x'*20)\n print('stderr diagnostic '+str(i)+' y'*20,file=sys.stderr)\nraise SystemExit(1)\n");
             var selectionPath = Path.Combine(isolated, "local", "companion-public", "setup.json"); var selectionBefore = File.ReadAllBytes(selectionPath);
