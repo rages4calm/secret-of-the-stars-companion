@@ -6,11 +6,11 @@
 [![Platform](https://img.shields.io/badge/platform-Windows%20%7C%20Linux%20%7C%20Android-244b6b)](docs/PLATFORMS.md)
 [![Contents](https://img.shields.io/badge/contents-ROM--free%20source-244b6b)](docs/VALIDATION.md)
 
-**Latest package: 0.5.14.7 (native 0.5.14 / Companion 0.4.0).** Linux gets a one-file AppImage that needs no Proton, the Companion is new on Windows, Linux and Android, and in-game saves are written right after you save. [Release notes](docs/RELEASE-0.5.14.7.md); [RetroAchievements](docs/RETROACHIEVEMENTS.md); [Linux and Android](docs/PLATFORMS.md).
+**Latest package: 0.5.14.8 (native 0.5.14 / Companion 0.4.1).** Windows no longer needs Git, Python, Rust, CMake, Ninja or Clang: download, choose your ROM, build, play. [Release notes](docs/RELEASE-0.5.14.8.md); [RetroAchievements](docs/RETROACHIEVEMENTS.md); [Linux and Android](docs/PLATFORMS.md).
 
 The port is feature-complete and available through the ROM-free launcher/source package. Campaign playtesting and bug fixes continue. Setup builds it locally from your own ROM. Player reports guide further bug fixes; campaign and story feedback is separate from the developer checks described below.
 
-**[Download 0.5.14.7](https://github.com/rages4calm/secret-of-the-stars-companion/releases/tag/v0.5.14.7)** | [Build from source](BUILDING.md)
+**[Download 0.5.14.8](https://github.com/rages4calm/secret-of-the-stars-companion/releases/tag/v0.5.14.8)** | [Build from source](BUILDING.md)
 
 <a href="https://recomplauncher.com"><picture><source media="(prefers-color-scheme: dark)" srcset="https://recomplauncher.com/assets/press/launcher/badge-light.svg"><img alt="Get it on RecompLauncher" src="https://recomplauncher.com/assets/press/launcher/badge-dark.svg" height="48"></picture></a>
 
@@ -18,7 +18,7 @@ The port is feature-complete and available through the ROM-free launcher/source 
 
 **Windows:** download the Windows ZIP from the release (not "Source code"), extract it, open **Secret of the Stars Companion.exe**, choose your ROM and run Game setup. There is nothing else to install.
 
-**Linux x86-64:** download the AppImage, make it executable and open it. Choose your ROM, then run Game setup. It has not been tested on many PCs yet, so reports help. [Linux download](https://github.com/rages4calm/secret-of-the-stars-companion/releases/tag/v0.5.14.7) · [Linux notes](docs/PLATFORMS.md#linux-appimage).
+**Linux x86-64:** download the AppImage, make it executable and open it. Choose your ROM, then run Game setup. It has not been tested on many PCs yet, so reports help. [Linux download](https://github.com/rages4calm/secret-of-the-stars-companion/releases/tag/v0.5.14.8) · [Linux notes](docs/PLATFORMS.md#linux-appimage).
 
 **Android ARM64 community preview 18:** install the signed APK and choose your own clean USA ROM. First-time setup builds the game locally on the device. [Android download](https://github.com/rages4calm/secret-of-the-stars-companion/releases/tag/v0.5.14.7-platform-preview.18).
 

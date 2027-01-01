@@ -1,6 +1,6 @@
 # Developer builds on Windows
 
-Current package: **0.5.14.7**, native **0.5.14 / Companion 0.4.0**.
+Current package: **0.5.14.8**, native **0.5.14 / Companion 0.4.1**.
 [Current scope and focused checks](docs/NATIVE-PROGRESS-0.5.12.md).
 
 This repository is a source snapshot. Source-first Companion can build the native
@@ -241,7 +241,7 @@ qualify gameplay, campaign coverage, performance under pacing or audio.
 ## Build Companion separately
 
 Install the .NET 8 SDK or newer on Windows. The Companion uses the
-[Companion launcher kit](https://github.com/rages4calm/companion-launcher) 0.20.2: clone it as
+[Companion launcher kit](https://github.com/rages4calm/companion-launcher) 0.20.6: clone it as
 `CompanionLauncher` beside this repository's parent folder, or pass its `packages` folder with
 `--kit-packages`. Then:
 

@@ -1,4 +1,4 @@
-# Current release — native 0.5.14 / Companion 0.4.0
+# Current release — native 0.5.14 / Companion 0.4.1
 
 The feature-complete playable port includes the native execution backend, full story guide and Current advice, configurable controls, reward/travel options, enhanced original pixels and guarded widescreen scenery/actors. This update fixes battle-effect widescreen, screen-shake seams and battle-menu slide speed. Achievements now come from the official RetroAchievements set in Casual mode ([how it works](docs/RETROACHIEVEMENTS.md)). [Release notes and known limits](docs/RELEASE-0.5.14.md); [0.5.14.4 performance and RecompLauncher update](docs/RELEASE-0.5.14.4.md); [0.5.14.5 RetroAchievements](docs/RELEASE-0.5.14.5.md); [0.5.14.6 speedups](docs/RELEASE-0.5.14.6.md).
 

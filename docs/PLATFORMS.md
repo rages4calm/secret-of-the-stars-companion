@@ -159,6 +159,8 @@ Java code is supplied by the external pinned SDL source tree at build time.
 
 ## Checks performed
 
+- **Windows ZIP (0.5.14.8):** extracted to a new folder with no developer tools on `PATH`; setup built the game
+  from the ROM in 9 minutes, and it matched the released build over about 3,900 frames of a scripted run.
 - **AppImage:** packed and read back; every setup file matched its recorded hash. Its setup script,
   run on Windows with the Windows build of the same compiler, produced a valid Linux x86-64 game from
   the ROM. The finished AppImage has **not been run on a Linux PC**.
